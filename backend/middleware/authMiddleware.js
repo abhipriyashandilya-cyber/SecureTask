@@ -12,8 +12,13 @@ const authMiddleware = (req, res, next) => {
     }
 
     // Extract token
-    const token = authHeader.split(" ")[1];
+  const token = authHeader.split(" ")[1];
 
+if (!token) {
+  return res.status(401).json({
+    message: "Access denied. Invalid token."
+  });
+}
     // Verify token
     const decoded = jwt.verify(
       token,

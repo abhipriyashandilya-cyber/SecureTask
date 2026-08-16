@@ -3,24 +3,61 @@ const jwt = require("jsonwebtoken");
 
 // Generate JWT token
 const generateToken = (userId) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
   return jwt.sign(
     { userId },
     process.env.JWT_SECRET,
-    { expiresIn: "1d" }
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN || "1d"
+    }
   );
 };
 
 // Register User
 exports.register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const {
+  name,
+  email,
+  password
+} = req.body;
+
+const cleanName = name?.trim();
+const cleanEmail = email?.trim().toLowerCase();
 
     // Check required fields
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        message: "Name, email and password are required"
-      });
-    }
+// Check required fields
+if (!name || !email || !password) {
+  return res.status(400).json({
+    message: "Name, email and password are required"
+  });
+}
+
+// Validate name
+if (name.trim().length < 2) {
+  return res.status(400).json({
+    message: "Name must be at least 2 characters long"
+  });
+}
+
+// Validate email
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!emailRegex.test(email.trim())) {
+  return res.status(400).json({
+    message: "Please provide a valid email address"
+  });
+}
+
+// Validate password
+if (password.length < 8) {
+  return res.status(400).json({
+    message: "Password must be at least 8 characters long"
+  });
+}
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
