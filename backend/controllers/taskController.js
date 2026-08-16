@@ -34,15 +34,42 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// Get User Tasks
+// Get User Tasks with Pagination
 exports.getTasks = async (req, res) => {
   try {
-    const tasks = await Task.find({
-      user: req.user.userId
-    }).sort({ createdAt: -1 });
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit) || 10, 1),
+      100
+    );
+
+    const skip = (page - 1) * limit;
+
+    const [tasks, totalTasks] = await Promise.all([
+      Task.find({
+        user: req.user.userId
+      })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+
+      Task.countDocuments({
+        user: req.user.userId
+      })
+    ]);
+
+    const totalPages = Math.ceil(totalTasks / limit);
 
     res.status(200).json({
-      tasks
+      tasks,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalTasks,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1
+      }
     });
 
   } catch (error) {
@@ -150,3 +177,4 @@ exports.deleteTask = async (req, res) => {
     });
   }
 };
+

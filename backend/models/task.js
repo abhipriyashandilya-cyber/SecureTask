@@ -41,4 +41,12 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
+// Index for faster user-specific task queries
+//taskSchema.index({ user: 1 });
+
+// Optimize user task listing with filtering and sorting
+taskSchema.index({
+  user: 1,
+  createdAt: -1
+});
 module.exports = mongoose.model("Task", taskSchema);
