@@ -1,4 +1,5 @@
 const express = require("express");
+const cors = require("cors");
 const dotenv = require("dotenv");
 
 const connectDB = require("./config/db");
@@ -10,6 +11,13 @@ const taskRoutes = require("./routes/taskRoutes");
 dotenv.config();
 
 const app = express();
+
+// Enable CORS
+app.use(
+  cors({
+    origin: "http://localhost:5173"
+  })
+);
 
 // Connect MongoDB
 connectDB();
@@ -27,8 +35,5 @@ app.get("/", (req, res) => {
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
-
-// Start server
-const PORT = process.env.PORT || 5000;
 
 module.exports = app;
